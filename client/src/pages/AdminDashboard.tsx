@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CircularProgress, Button } from '@mui/material';
+import { CircularProgress } from '@mui/material';
 import { useAuth } from '../contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
@@ -8,7 +8,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, AreaChart, Area,
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
-  ComposedChart, Line, ScatterChart, Scatter, ZAxis, LineChart
+  ComposedChart, Line, LineChart
 } from 'recharts';
 import IntelligentQueue from '../components/IntelligentQueue';
 import DashboardIcon from '@mui/icons-material/Dashboard';
@@ -19,9 +19,8 @@ import ShowChartIcon from '@mui/icons-material/ShowChart';
 import SettingsIcon from '@mui/icons-material/Settings';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
-import CloseIcon from '@mui/icons-material/Close';
 
-const EXPRESS_URL = 'http://localhost:2424';
+const EXPRESS_URL = import.meta.env.VITE_API_URL || 'http://localhost:2424';
 
 const COLORS = ['#1c39bb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
@@ -107,7 +106,7 @@ const AdminDashboard = () => {
     { subject: 'Resolution', A: 85, fullMark: 100 },
     { subject: 'Deduplication', A: 90, fullMark: 100 },
   ];
-  
+
   // Resolution Performance (Composed Chart)
   const composedData = [
     { name: 'Mon', time: 24, count: 40 },
@@ -144,14 +143,6 @@ const AdminDashboard = () => {
     { month: 'May', score: 4.8 },
   ];
 
-  // 8. AI Categorization Accuracy (Scatter)
-  const accuracyData = [
-    { category: 1, accuracy: 90, volume: 200 },
-    { category: 2, accuracy: 95, volume: 150 },
-    { category: 3, accuracy: 88, volume: 300 },
-    { category: 4, accuracy: 92, volume: 120 },
-    { category: 5, accuracy: 98, volume: 80 },
-  ];
 
   const kpis = [
     { label: 'Total Tickets', value: totalTickets, color: 'primary', change: '+12% this week', icon: <ListAltIcon /> },
@@ -163,7 +154,7 @@ const AdminDashboard = () => {
   return (
     <div className="crm-layout">
       {/* Mobile Overlay */}
-      <div 
+      <div
         className={`crm-mobile-overlay ${mobileMenuOpen ? 'active' : ''}`}
         onClick={() => setMobileMenuOpen(false)}
       />
@@ -174,8 +165,8 @@ const AdminDashboard = () => {
         <div className="crm-sidebar-logo">
           <div className="crm-sidebar-logo-text" style={{ fontSize: 26, fontWeight: 900, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center' }}>
             <span style={{ color: '#ffffff' }}>Sentia</span>
-            <span style={{ 
-              background: 'linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%)', 
+            <span style={{
+              background: 'linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
@@ -266,7 +257,7 @@ const AdminDashboard = () => {
 
         {/* Page Content */}
         <div className="crm-content">
-          
+
           {activeNav === 'Dashboard' && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -307,7 +298,7 @@ const AdminDashboard = () => {
 
               {/* Charts */}
               <div className="crm-charts-grid">
-                
+
                 {/* Area Chart: Ticket Volume */}
                 <div className="crm-card">
                   <div className="crm-card-header">
@@ -321,8 +312,8 @@ const AdminDashboard = () => {
                       <AreaChart data={areaData}>
                         <defs>
                           <linearGradient id="colorVolume" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#1c39bb" stopOpacity={0.8}/>
-                            <stop offset="95%" stopColor="#1c39bb" stopOpacity={0}/>
+                            <stop offset="5%" stopColor="#1c39bb" stopOpacity={0.8} />
+                            <stop offset="95%" stopColor="#1c39bb" stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <XAxis dataKey="time" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />

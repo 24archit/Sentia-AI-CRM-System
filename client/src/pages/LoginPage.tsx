@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { motion } from 'framer-motion';
 import axios from 'axios';
 
-const EXPRESS_URL = 'http://localhost:2424';
+const EXPRESS_URL = import.meta.env.VITE_API_URL || 'http://localhost:2424';
 
 const LoginPage = () => {
   const [phone, setPhone] = useState('');

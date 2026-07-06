@@ -57,7 +57,6 @@ const IntelligentQueue = ({ tickets, isLoading }: { tickets: any; isLoading: boo
           <AnimatePresence>
             {[...tickets].reverse().map((ticket: any, index: number) => {
               const isHighFraud = ticket.fraudRisk > 0.5;
-              const isAngry = ticket.aiSentiment === 'Negative' || ticket.aiSentiment === 'Angry';
               const isDuplicate = ticket.isDuplicate;
 
               return (

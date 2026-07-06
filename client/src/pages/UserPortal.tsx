@@ -14,7 +14,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const EXPRESS_URL = 'http://localhost:2424';
+const EXPRESS_URL = import.meta.env.VITE_API_URL || 'http://localhost:2424';
 
 const NAV_ITEMS = [
   { icon: <InboxIcon fontSize="small" />, label: 'My Tickets', active: true },
@@ -33,11 +33,7 @@ const statusBadge = (status: string) => {
   return <span className={`crm-badge ${s.cls}`}>{s.label}</span>;
 };
 
-const sentimentBadge = (sentiment: string) => {
-  if (!sentiment) return null;
-  const cls = sentiment === 'Positive' ? 'positive' : sentiment === 'Negative' || sentiment === 'Angry' ? 'negative' : 'neutral';
-  return <span className={`crm-badge ${cls}`}>{sentiment}</span>;
-};
+
 
 const UserPortal = () => {
   const { user, logout } = useAuth();

@@ -16,7 +16,9 @@ const PORT = process.env.PORT || 2424;
 
 // Security Middlewares
 app.use(helmet());
-app.use(cors());
+app.use(cors({
+    origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : '*',
+}));
 app.use(express.json({ limit: '10mb' })); // Increase limit for image uploads
 
 const limiter = rateLimit({
@@ -43,3 +45,5 @@ app.get('/health', (req, res) => {
 app.listen(PORT, () => {
     console.log(`🚀 CRM Express Server is running on http://localhost:${PORT}`);
 });
+
+export default app;

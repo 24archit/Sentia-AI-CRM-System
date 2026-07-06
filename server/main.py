@@ -1,5 +1,6 @@
 import os
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from core.logging_config import logger
@@ -43,6 +44,16 @@ app = FastAPI(
     description="Provides sentiment analysis, ticket classification, QA and text summarization in a single monolith.",
     version=APP_VERSION,
     lifespan=lifespan
+)
+
+client_url = os.getenv("CLIENT_URL", "*")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=client_url.split(",") if client_url != "*" else ["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Include all API routes
