@@ -139,3 +139,32 @@ def test_one_key_selects_open_models_with_a_price_cap(monkeypatch):
     assert provider["data_collection"] == "deny" and provider["max_price"]["prompt"] == s.price(s.llm_model)[0]
     chosen = Settings(_env_file=None, openrouter_api_key="k", llm_model="ollama_chat/x", ocr_model="")
     assert chosen.llm_fallback_model == "" and chosen.price("ollama_chat/x") == (0.0, 0.0)
+
+
+async def test_free_google_key_runs_every_job_on_gemma(monkeypatch):
+    from google.adk.models.google_llm import Gemini
+    from google.adk.models.llm_request import LlmRequest
+    from google.adk.models.llm_response import LlmResponse
+
+    from app.agents import models
+
+    s = Settings(_env_file=None, google_api_key="k", llm_model="", llm_fast_model="", llm_fallback_model="", ocr_model="")
+    assert s.ai_enabled and s.price(s.llm_model) == (0.0, 0.0)
+    assert all(m.startswith("gemma-4") for m in (s.llm_model, s.llm_fast_model, s.llm_fallback_model, s.ocr_model))
+    monkeypatch.setattr(models, "get_settings", lambda: s)
+    monkeypatch.setenv("GOOGLE_API_KEY", "k")
+    sent = []
+
+    async def record(self, request, stream=False):
+        sent.append((request.model, request.config))
+        if self.model == s.llm_model:
+            raise RuntimeError("429 RESOURCE_EXHAUSTED")
+        yield LlmResponse(turn_complete=True)
+
+    monkeypatch.setattr(Gemini, "generate_content_async", record)
+    request = LlmRequest()
+    assert [r async for r in models.build("main").generate_content_async(request)]
+    assert [name for name, _ in sent] == [s.llm_model, s.llm_fallback_model]
+    config = sent[0][1]
+    assert config.max_output_tokens == s.llm_max_output_tokens and config.thinking_config.thinking_level == "HIGH"
+    assert request.config.thinking_config is None  # the caller's request is left alone
