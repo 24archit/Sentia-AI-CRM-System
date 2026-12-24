@@ -1,4 +1,4 @@
 {
   "build": { "env": { "VITE_API_BASE": "https://24archit-crm.hf.space" } },
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }]
 }
