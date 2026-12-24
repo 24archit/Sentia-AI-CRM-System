@@ -1,0 +1,4 @@
+# Optional, for a server with an NVIDIA GPU. After requirements.txt:
+#   pip uninstall -y onnxruntime && pip install -r requirements-gpu.txt
+# Then set GPU=true.
+onnxruntime-gpu[cuda,cudnn]==1.32.0  # CUDA 13, driver 580 or newer

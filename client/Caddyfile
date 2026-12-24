@@ -1,0 +1,32 @@
+# SITE_ADDRESS=crm.example.com gets and renews an HTTPS certificate by itself.
+{$SITE_ADDRESS::80} {
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+	request_body {
+		max_size 30MB
+	}
+	handle /api/* {
+		reverse_proxy {
+			# Finds every API container, also after --scale.
+			dynamic a api 8000 {
+				refresh 10s
+			}
+			flush_interval -1
+		}
+	}
+	handle {
+		root * /srv
+		encode zstd gzip
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/*
+		header @pages Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

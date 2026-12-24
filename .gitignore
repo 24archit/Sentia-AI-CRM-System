@@ -175,3 +175,14 @@ cython_debug/
 hf-space/
 server/models
 node_modules
+
+# Sentia CRM
+!client/src/lib/
+backend/data/
+client/android/app/build/
+client/android/.gradle/
+client/android/local.properties
+*.keystore
+*.jks
+.env.*
+!.env.example

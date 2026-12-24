@@ -1,133 +1,133 @@
-<div align="center">
-  <img src="client/public/favicon.svg" alt="Sentia.ai Logo" width="100" />
-  <h1>Sentia.ai | Enterprise Artificial Intelligence (AI) Customer Relationship Management (CRM)</h1>
-  <p><strong>Intelligent Customer Experience & Fraud Detection for High-Volume E-Commerce</strong></p>
-</div>
+# Sentia CRM
 
-<br/>
+A CRM for small businesses, in India first. Customers, deals, GST quotes and invoices, support tickets and a
+knowledge base in one app, with AI agents that prepare work and wait for a person to approve it. It works on
+phones, on computers and as an Android app, and it can run entirely on open-source models.
 
-Sentia.ai is an enterprise-grade, fullstack Customer Relationship Management (CRM) microservice platform. Designed for the scale of modern e-commerce (targeting architectures similar to Flipkart, Amazon, and Oracle), Sentia leverages **Large Language Models (LLMs)**, **Retrieval-Augmented Generation (RAG)**, and **Predictive Analytics** to automate support workflows, detect fraud, and eliminate support latency.
+## What it does
 
-## 📈 The Business Impact & Statistics
+| Area | Included |
+| --- | --- |
+| Sales | Contacts with CSV import and export, a deal board, stages and extra fields for 22 trades, explained lead scores, tasks, history |
+| Billing | Quotes and invoices with CGST, SGST and IGST, GSTIN check, financial-year numbering, part payments, UPI QR code, WhatsApp sharing |
+| Support | Tickets, reply deadlines, duplicate detection, private notes, a tracking page for customers |
+| Documents | PDF, Word, Excel, PowerPoint, CSV, email, web pages, scans and photos. Tables stay tables. Scans are read with OCR |
+| Automatic updates | Web pages are checked again on a schedule, the price list follows your products, and only changed passages are processed again |
+| Assistant | Streaming chat in English, Hindi, Hinglish and other languages, with links to the source document |
+| Agents | Sales, support, document writing and analysis in chat. Ticket triage, reply drafts, follow-ups and payment reminders in the background |
+| Measuring and correcting | Approval rate, answer ratings, document coverage, speed and cost for each agent, unanswered questions, verified answers, accuracy tests |
 
-At massive transaction volumes, traditional human-in-the-loop support becomes an insurmountable bottleneck. Sentia.ai is engineered to aggressively optimize operational metrics based on industry-leading AI benchmarks:
+Agents never contact a customer on their own. Messages, replies, quotes and documents wait for approval.
 
-* **Drastic Cost Reduction:** Traditional human-handled support tickets cost on average **$6.00 to $25.00** per resolution. Sentia's Agentic Auto-Draft aims to reduce the cost of routine inquiries to **$0.05 - $0.50**, resulting in up to a **70% reduction in support OPEX**.
-* **Microsecond Resolution Targets:** While human queues have an average response latency of 5 to 30+ minutes, Sentia's LLM pipeline drafts contextually aware, RAG-backed responses in **< 2 seconds**, dramatically cutting Mean Time to Resolution (MTTR).
-* **Predictive Risk Mitigation:** By proactively analyzing ticket metadata for fraud risk before the agent ever opens the ticket, Sentia prevents costly policy abuse and return fraud dynamically.
+## Start it
 
----
+You need Docker.
 
-## 🧠 How Sentia Uses AI
-
-Sentia isn't just a wrapper around an API; it runs a dedicated Deep Learning microservice to execute four core AI pipelines simultaneously whenever a ticket is submitted:
-
-1. **Intelligent Categorization (Zero-Shot Classification):** The ML engine instantly reads the ticket description and categorizes it (e.g., *Shipping, Refund, Technical, Product Inquiry*). This eliminates manual triaging and ensures the ticket reaches the right department instantly.
-2. **Sentiment Analysis:** Using NLP models, Sentia detects the emotional tone of the customer (e.g., *Angry, Frustrated, Positive, Neutral*). "Angry" or "Frustrated" tickets are visually flagged and bumped to the top of the queue for immediate VIP handling to prevent churn.
-3. **Predictive Fraud Risk Scoring:** By cross-referencing ticket metadata against known anomaly patterns, the AI assigns a Fraud Risk probability (0-100%). High-risk tickets (e.g., serial refund abusers) are flagged with visual progress bars to warn agents before they process a payout.
-4. **Agentic Auto-Draft (RAG):** Using Retrieval-Augmented Generation (RAG) and Qdrant Vector Search, Sentia searches a database of past successful resolutions and company policies. It then passes this context to an LLM to generate a complete, highly empathetic, and accurate draft response. Agents simply click "Approve & Send".
-
-### 🔄 AI Pipeline Architecture (Data Flow)
-
-```mermaid
-graph LR
-    A[React Client] -->|Submit Ticket| B(Node API)
-    B -->|Persist| C[(MongoDB)]
-    B -->|Webhook| D{FastAPI AI Server}
-    
-    subgraph ML Inference
-    D -->|Category| E[Zero-Shot]
-    D -->|Tone| F[Sentiment]
-    D -->|Risk| G[Fraud Engine]
-    D -->|Embed| H[Transformers]
-    end
-    
-    H -->|Search| I[(Qdrant DB)]
-    I -->|Context| J[RAG Prompt]
-    J -->|Infer| K[LLM]
-    K --> L[Auto-Draft]
-    
-    E --> M[AI Metadata]
-    F --> M
-    G --> M
-    L --> M
-    
-    M -->|Insights| B
-    B -->|UI Update| A
-```
-
----
-
-## 🏗 Enterprise Architecture & Deployment
-
-Sentia.ai is structured as a decoupled, horizontally scalable **3-tier microservice architecture**, designed for zero-downtime CI/CD deployments.
-
-### 1. AI Inference Microservice (`server/`)
-* **Core:** Python, FastAPI, Hugging Face, SentenceTransformers, Qdrant (Vector DB).
-* **Role & Compute Isolation:** Machine learning inference (especially Transformer models) is exceptionally CPU/GPU intensive and synchronous by nature. By isolating this into a dedicated FastAPI microservice, we ensure that heavy LLM computations never block the Node.js event loop handling standard API traffic.
-* **Model Pipeline Details:**
-  * **Zero-Shot Classification & Sentiment:** Utilizes Hugging Face transformers (e.g., `facebook/bart-large-mnli`) to dynamically categorize text without hardcoded rules.
-  * **Vector Embeddings (RAG):** Uses `SentenceTransformers` to convert customer descriptions and knowledge-base articles into high-dimensional vectors, stored and queried in **Qdrant** for lightning-fast semantic search.
-* **Production Deployment:** 🚀 **Hugging Face Spaces (Dockerized)**
-  * Deployed on dedicated GPU/CPU hardware through Hugging Face via a Docker container. This ensures optimized inference speeds and bypasses the severe cold-start latency and package size limits typical of AWS Lambda or Vercel when deploying heavy Python ML dependencies.
-
-### 2. Core API Gateway & Business Logic (`express_server/`)
-* **Core:** Node.js, Express, MongoDB, JWT.
-* **Role:** The secure central nervous system. Handles stateless JWT authentication, Role-Based Access Control (RBAC), database persistence, and asynchronous orchestration of the Python ML microservice.
-* **Production Deployment:** 🚀 **Vercel (Serverless Functions)**
-  * Deployed as globally distributed Edge/Serverless functions on Vercel for infinite horizontal scaling and ultra-low latency data retrieval.
-
-### 3. Client Interface (`client/`)
-* **Core:** React, TypeScript, Vite, Framer Motion, Material UI.
-* **Role:** A premium Single Page Application (SPA) offering a stunning dark-mode Admin Dashboard and a sleek Customer Portal.
-* **Production Deployment:** 🚀 **Vercel (Static Global CDN)**
-  * The Vite build is deployed to Vercel's global Edge Network, ensuring instant Time-To-Interactive (TTI) for customers worldwide.
-
----
-
-## 💻 Tech Stack Matrix
-
-| Layer | Technologies Used | Production Environment |
-| :--- | :--- | :--- |
-| **Frontend UI** | React, TypeScript, Vite, Custom CSS, Material UI | Vercel Global Edge CDN |
-| **Backend API** | Node.js, Express, MongoDB | Vercel Serverless Functions |
-| **AI / DL Server** | Python, FastAPI, Hugging Face, Qdrant | Hugging Face Spaces (GPU/CPU) |
-| **Security** | JWT, Bcrypt, RBAC | Environment Variables / Secrets |
-
----
-
-## 🚀 Local Development Setup
-
-To run the complete platform locally, boot up all three microservices:
-
-### 1. Python DL Microservice
 ```bash
-cd server
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .\.venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+cp .env.example .env    # fill in the three secrets, and an AI key if you have one
+docker compose up -d --build
 ```
-*(Requires `.env` with `HF_TOKEN`, `QDRANT_URL`, and `QDRANT_API_KEY`)*
 
-### 2. Node.js Core Backend
+Open http://localhost:8080 and create your business. The first document takes a few minutes, because about 700 MB of
+search models are downloaded once.
+
+For a real server, point a domain at it and set `SITE_ADDRESS`, `HTTP_PORT`, `HTTPS_PORT` and `APP_URL` as shown in
+`.env.example`. The HTTPS certificate is automatic. Back up the `pg` volume: it holds everything, including uploaded
+files. The search index can be rebuilt from it.
+
+## AI models and cost
+
+The CRM works without a model, using rules and templates. To add one, choose:
+
+1. **Hosted open-weight models.** Set `OPENROUTER_API_KEY`. DeepSeek V4.1 Flash answers, Qwen 4 35B does quick jobs and
+   difficult scans, and GLM 5.3 Flash takes over if the first is down.
+2. **Your own GPU.** Set `LLM_MODEL=ollama_chat/...` or `hosted_vllm/...`. There is no cost per message.
+3. **Any other provider** that Gemini or LiteLLM supports.
+
+How cost is kept down:
+
+- Search, reranking and OCR run on your own server for free.
+- Plain database queries decide which deals and invoices need attention. A model only writes the words.
+- Short jobs use the cheaper model, and answers have a length limit.
+- Each request sets a maximum price per token and is only sent to hosts that do not train on your data.
+- Each business has a monthly token limit. Agents stop when it is reached.
+
+### Check a model before you trust it
+
 ```bash
-cd express_server
-npm install
-npm run dev
+cd backend
+python -m evals.scenarios    # real situations through the real agents, with the model in .env
+python -m evals.retrieval    # does search find the right passage?
 ```
-*(Requires `.env` with `MONGO_URI`, `JWT_SECRET`, and `PYTHON_API_URL=http://localhost:8000`)*
 
-### 3. React Frontend
+Search results on 58 questions (43 with an answer in the documents, 15 without), in English, Hindi, Hinglish and
+other languages:
+
+| Setup | Right passage first | In top five |
+| --- | --- | --- |
+| multilingual-e5-small, meaning only | 63% | 81% |
+| Plus word matching | 65% | 86% |
+| BGE-M3 plus word matching | 72% | 93% |
+| **multilingual-e5-small, word matching and bge-reranker-v2-m3 (used here)** | **79%** | **100%** |
+
+This is a small test on one set of documents, and the "not covered" threshold was chosen on the same questions. Add
+your own under Documents, Accuracy tests.
+
+The reranker took 1.7 seconds per search on a laptop CPU and 0.2 seconds on its RTX 3050. To use an NVIDIA GPU, install
+`requirements-gpu.txt` in place of `onnxruntime` and set `GPU=true`. The Docker image is CPU only. On a very small server, set `RERANKER=false`.
+
+## How it is built
+
+```text
+client/   React and TypeScript, also packaged for Android with Capacitor
+backend/  FastAPI, with agents built on Google ADK
+  app/api       web endpoints
+  app/agents    the assistant, its tools, background agents, model selection
+  app/services  billing rules, search, document reading, jobs, approvals, metrics
+  evals         accuracy and behaviour checks
+PostgreSQL holds all data and the job queue. Qdrant holds the search index.
+```
+
+- **Businesses are kept apart** in the database session itself. A query without a business fails instead of returning
+  everyone's data.
+- **To grow**, run more copies: `docker compose up -d --scale api=3 --scale worker=4`. The API keeps no state, and
+  workers share the queue safely.
+
+`server/` and `express_server/` are the previous version. The new app does not use them.
+
+## Develop
+
+```bash
+cd backend
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt -c constraints.txt   # Windows: .venv\Scripts\pip
+alembic upgrade head
+uvicorn app.main:app --reload     # uses SQLite and a local index; no services needed
+
+cd client
+npm install && npm run dev        # http://localhost:5173
+```
+
+Tests: `pytest` and `ruff check .` in `backend`, `npm run lint` and `npm run build` in `client`. Set
+`TEST_DATABASE_URL` and `TEST_QDRANT_URL` to run the tests on PostgreSQL and Qdrant.
+
+## Android app
+
+You need Android Studio with JDK 21. The app must know your server's address:
+
 ```bash
 cd client
-npm install
-npm run dev
+VITE_API_BASE=https://crm.yourshop.in VITE_PUBLIC_URL=https://crm.yourshop.in npm run build
+npx cap sync android
+npx cap open android
 ```
-*(Runs on `http://localhost:5173`. Connects automatically to the Node backend.)*
 
----
+Before publishing, choose your own `appId` in `capacitor.config.ts` and replace the default icon. For iPhone, run
+`npx cap add ios` on a Mac.
 
-<div align="center">
-  <i>Built with a rigorous focus on clean code, decoupled scalability, and solving real-world enterprise bottlenecks.</i>
-</div>
+## Not included yet
+
+- WhatsApp messages open in your own WhatsApp, ready to send. Automatic sending needs Meta's Business API.
+- No email or SMS sending. For a forgotten password, an admin makes a one-time link under Settings, Team. For the
+  owner, run `docker compose exec api python -m app.reset_password THEIR_PHONE_OR_EMAIL` on the server.
+- E-invoicing (IRN), e-way bills and GST return filing.
+- The screens are in English. The assistant and documents work in many languages.

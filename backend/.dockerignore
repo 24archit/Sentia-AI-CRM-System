@@ -1,0 +1,9 @@
+*
+!app
+!alembic
+!alembic.ini
+!requirements.txt
+!constraints.txt
+**/__pycache__
+!ocr_models
+!start.sh

@@ -35,9 +35,9 @@ jobs:
           # Move back to parent directory to run rsync
           cd ..
           
-          # Sync all server files to the hf-space folder.
+          # Sync all backend files to the hf-space folder.
           # We explicitly EXCLUDE .git/, .gitattributes, models/ and hf-space/ so they are not deleted if hosted directly in HF
-          rsync -av --delete --exclude='.git/' --exclude='.gitattributes' --exclude='models/' --exclude='hf-space/' ./server/ hf-space/
+          rsync -av --delete --exclude='.git/' --exclude='.gitattributes' --exclude='models/' --exclude='hf-space/' ./backend/ hf-space/
           
           cd hf-space
           # Commit and push changes to HF Space
