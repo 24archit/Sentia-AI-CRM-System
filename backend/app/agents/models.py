@@ -11,8 +11,9 @@ import os
 
 from google.adk.models.base_llm import BaseLlm
 from google.adk.models.google_llm import Gemini
+from google.genai import types
 
-from ..config import get_settings
+from ..config import GOOGLE_NAMES, get_settings
 
 log = logging.getLogger("sentia.models")
 logging.getLogger("LiteLLM").setLevel(logging.WARNING)
@@ -34,11 +35,31 @@ def _openrouter(name: str, tier: str) -> dict:
             "extra_body": {"provider": provider, "reasoning": reasoning}}  # fmt: skip
 
 
+class Google(Gemini):
+    """Gemini and Gemma 4, with the same time and length limits as every other model."""
+
+    think: bool = True
+
+    async def generate_content_async(self, llm_request, stream=False):
+        s = get_settings()
+        config = llm_request.config.model_copy()
+        config.max_output_tokens = config.max_output_tokens or s.llm_max_output_tokens
+        config.http_options = (config.http_options or types.HttpOptions()).model_copy(
+            update={"timeout": s.llm_timeout_seconds * 1000})  # fmt: skip
+        if self.model.startswith("gemma"):  # thinking is only on or off
+            level = types.ThinkingLevel.HIGH if self.think else types.ThinkingLevel.MINIMAL
+            config.thinking_config = types.ThinkingConfig(thinking_level=level)
+        request = llm_request.model_copy(update={"config": config})
+        async for response in super().generate_content_async(request, stream=stream):
+            yield response
+
+
 def _build(name: str, tier: str) -> BaseLlm:
     s = get_settings()
-    if name.startswith("gemini"):
+    if name.startswith(GOOGLE_NAMES):
         os.environ.setdefault("GOOGLE_API_KEY", s.google_api_key)
-        return Gemini(model=name)
+        return Google(model=name, think=tier == "main",
+                      retry_options=types.HttpRetryOptions(attempts=2, initial_delay=2))  # fmt: skip
     from google.adk.models.lite_llm import LiteLlm
 
     # LiteLLM reads each provider's usual variable, such as OPENAI_API_KEY.

@@ -17,6 +17,11 @@ OPEN_MODELS = {
     "openrouter/z-ai/glm-5.3-flash": (0.15, 0.50),
 }
 
+# Used when only GOOGLE_API_KEY is set: Gemma 4, open weights (Apache-2.0), reads images. Google
+# serves it free of charge with daily limits, and may use what is sent to improve its products.
+FREE_MODELS = ("gemma-4-31b-it", "gemma-4-26b-a4b-it")
+GOOGLE_NAMES = ("gemini", "gemma-4")
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
@@ -45,7 +50,7 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_fast_model: str = ""  # triage and short messages; defaults to llm_model
     llm_fallback_model: str = ""  # used when the provider above is down or out of quota
-    google_api_key: str = ""
+    google_api_key: str = ""  # on its own, selects FREE_MODELS above
     # USD per 1M tokens as {"model": [input, output]}; unlisted models count as 0.
     llm_prices: dict[str, tuple[float, float]] = {}
     llm_timeout_seconds: int = 120
@@ -98,6 +103,12 @@ class Settings(BaseSettings):
             self.llm_fast_model = self.llm_fast_model or fast
             self.llm_fallback_model = self.llm_fallback_model or fallback
             self.ocr_model = self.ocr_model or fast
+        elif self.google_api_key and not self.llm_model:
+            # Limits are counted per model, so the second also takes over when the first runs out.
+            self.llm_model, second = FREE_MODELS
+            self.llm_fast_model = self.llm_fast_model or second
+            self.llm_fallback_model = self.llm_fallback_model or second
+            self.ocr_model = self.ocr_model or second
         return self
 
     @model_validator(mode="after")
@@ -125,7 +136,7 @@ class Settings(BaseSettings):
         if not self.llm_model:
             return False
         names = (self.llm_model, self.llm_fast_model, self.llm_fallback_model)
-        return bool(self.google_api_key) or not any(n.startswith("gemini") for n in names)
+        return bool(self.google_api_key) or not any(n.startswith(GOOGLE_NAMES) for n in names)
 
 
 @lru_cache

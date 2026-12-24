@@ -41,8 +41,10 @@ The CRM works without a model, using rules and templates. To add one, choose:
 
 1. **Hosted open-weight models.** Set `OPENROUTER_API_KEY`. DeepSeek V4.1 Flash answers, Qwen 4 35B does quick jobs and
    difficult scans, and GLM 5.3 Flash takes over if the first is down.
-2. **Your own GPU.** Set `LLM_MODEL=ollama_chat/...` or `hosted_vllm/...`. There is no cost per message.
-3. **Any other provider** that Gemini or LiteLLM supports.
+2. **Free, for demos.** Set `GOOGLE_API_KEY` to run Gemma 4, an open model, at no charge within daily limits. Google may
+   use what is sent to improve its products, so keep real customer data out.
+3. **Your own GPU.** Set `LLM_MODEL=ollama_chat/...` or `hosted_vllm/...`. There is no cost per message.
+4. **Any other provider** that Gemini or LiteLLM supports.
 
 How cost is kept down:
 
@@ -100,7 +102,7 @@ The data lives in Supabase (PostgreSQL) and Qdrant Cloud.
 
 - Set these in the Space: `ENV=production`, `MIGRATE_ON_START=true`, `JWT_SECRET`, `DATABASE_URL` (Supabase session pooler,
   port 5432), `DB_POOL_SIZE=5`, `DB_MAX_OVERFLOW=4`, `QDRANT_URL`, `QDRANT_API_KEY`, `APP_URL`, `ALLOWED_ORIGINS`, `TRUST_PROXY=true`, and
-  `OPENROUTER_API_KEY` for the AI agents.
+  `GOOGLE_API_KEY` for free AI agents (Gemma 4; for made-up data only, see `.env.example`) or `OPENROUTER_API_KEY`.
 - The Space's address is set in `client/vercel.json`.
 - Free plans sleep when unused, so the first visit can be slow. Use a paid server for real customers.
 
