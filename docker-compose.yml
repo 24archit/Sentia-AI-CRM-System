@@ -1,0 +1,68 @@
+# Local and single-server setup:  docker compose up -d --build
+# Copy .env.example to .env first. Scale workers with: --scale worker=4
+name: sentia
+
+x-backend: &backend
+  build: ./backend
+  restart: unless-stopped
+  env_file: .env
+  environment: &backend-env
+    ENV: production
+    DATABASE_URL: postgresql+asyncpg://sentia:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/sentia
+    QDRANT_URL: http://qdrant:6333
+    QDRANT_API_KEY: ${QDRANT_API_KEY:?set QDRANT_API_KEY in .env}
+    EMBEDDED_WORKER: "false"
+    MODEL_CACHE_DIR: /models
+    TRUST_PROXY: "true" # only our own web container can reach the API
+    APP_URL: ${APP_URL:-http://localhost:8080}
+  volumes: ["models:/models"]
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: sentia, POSTGRES_DB: sentia, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U sentia"], interval: 5s, timeout: 3s, retries: 20 }
+
+  qdrant:
+    image: qdrant/qdrant:v1.18.0
+    restart: unless-stopped
+    environment: { QDRANT__SERVICE__API_KEY: "${QDRANT_API_KEY}" }
+    volumes: ["qdrant:/qdrant/storage"]
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    depends_on: { db: { condition: service_healthy } }
+
+  api:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      qdrant: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      qdrant: { condition: service_started }
+
+  web:
+    build:
+      context: ./client
+      args: { VITE_API_BASE: "" }
+    restart: unless-stopped
+    environment: { SITE_ADDRESS: "${SITE_ADDRESS:-:80}" }
+    ports: ["${HTTP_PORT:-8080}:80", "${HTTPS_PORT:-8443}:443"]
+    volumes: ["certificates:/data"]
+    depends_on: { api: { condition: service_healthy } }
+
+volumes: { pg: {}, qdrant: {}, models: {}, certificates: {} }
