@@ -186,3 +186,4 @@ client/android/local.properties
 *.jks
 .env.*
 !.env.example
+supabase/.temp/
