@@ -93,7 +93,16 @@ PostgreSQL holds all data and the job queue. Qdrant holds the search index.
 - **To grow**, run more copies: `docker compose up -d --scale api=3 --scale worker=4`. The API keeps no state, and
   workers share the queue safely.
 
-`server/` and `express_server/` are the previous version. The new app does not use them.
+## Free demo hosting
+
+Every push to `main` publishes `backend/` to a Hugging Face Space (`.github/workflows/sync_hf.yml`) and `client/` to Vercel.
+The data lives in Supabase (PostgreSQL) and Qdrant Cloud.
+
+- Set these in the Space: `ENV=production`, `MIGRATE_ON_START=true`, `JWT_SECRET`, `DATABASE_URL` (Supabase session pooler,
+  port 5432), `DB_POOL_SIZE=5`, `DB_MAX_OVERFLOW=4`, `QDRANT_URL`, `QDRANT_API_KEY`, `APP_URL`, `ALLOWED_ORIGINS`, and
+  `OPENROUTER_API_KEY` for the AI agents.
+- The Space's address is set in `client/vercel.json`.
+- Free plans sleep when unused, so the first visit can be slow. Use a paid server for real customers.
 
 ## Develop
 
