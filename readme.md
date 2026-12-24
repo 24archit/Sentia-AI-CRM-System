@@ -99,7 +99,7 @@ Every push to `main` publishes `backend/` to a Hugging Face Space (`.github/work
 The data lives in Supabase (PostgreSQL) and Qdrant Cloud.
 
 - Set these in the Space: `ENV=production`, `MIGRATE_ON_START=true`, `JWT_SECRET`, `DATABASE_URL` (Supabase session pooler,
-  port 5432), `DB_POOL_SIZE=5`, `DB_MAX_OVERFLOW=4`, `QDRANT_URL`, `QDRANT_API_KEY`, `APP_URL`, `ALLOWED_ORIGINS`, and
+  port 5432), `DB_POOL_SIZE=5`, `DB_MAX_OVERFLOW=4`, `QDRANT_URL`, `QDRANT_API_KEY`, `APP_URL`, `ALLOWED_ORIGINS`, `TRUST_PROXY=true`, and
   `OPENROUTER_API_KEY` for the AI agents.
 - The Space's address is set in `client/vercel.json`.
 - Free plans sleep when unused, so the first visit can be slow. Use a paid server for real customers.
